@@ -1,0 +1,54 @@
+<div class="topbar">
+  <div class="title">Soccer NLQ — SQL Explorer</div>
+</div>
+
+<main class="container">
+  <section class="card">
+    <h3>Natural Language Question</h3>
+    <textarea class="nlq" rows="3" [(ngModel)]="question" placeholder="e.g. Which team won the most matches in 2015?"></textarea>
+    <div class="controls">
+      <button (click)="testAi()">Test AI</button>
+      <button (click)="generateSql()">Generate SQL</button>
+      <button (click)="generateAndExecute()">Generate + Execute</button>
+      <label class="bypass"><input type="checkbox" [(ngModel)]="bypassValidation"> Bypass validation</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Generated / Raw SQL</h3>
+    <textarea class="sql" rows="5" [(ngModel)]="rawSql" placeholder="Generated SQL will appear here. You can edit it before executing."></textarea>
+    <div class="sql-actions">
+      <button (click)="executeSql()" [disabled]="!rawSql">Execute SQL</button>
+      <button (click)="downloadSql()" [disabled]="!rawSql">Download SQL</button>
+      <button (click)="clearAll()">Clear</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Results</h3>
+    <div class="timing" *ngIf="apiTimeMs">API: {{apiTimeMs}} ms • DB: {{dbTimeMs ?? '—'}} ms</div>
+
+    <div class="loading" *ngIf="loading">
+      <div class="spinner"></div> Working...
+    </div>
+
+    <div class="message" *ngIf="message && !loading">{{message}}</div>
+
+    <div *ngIf="results.length">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th *ngFor="let c of resultColumns">{{c}}</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of results">
+              <td *ngFor="let c of resultColumns">{{ r[c] }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div *ngIf="!results.length && !loading && !message" class="hint">No results yet. Generate SQL or run a query.</div>
+  </section>
+</main>
